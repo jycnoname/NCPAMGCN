@@ -8,10 +8,6 @@ from sklearn.metrics import (
     auc,
     precision_recall_curve,
     average_precision_score,
-    f1_score,
-    accuracy_score,
-    recall_score,
-    matthews_corrcoef,
 )
 
 from wknkn import WKNKN
@@ -163,7 +159,7 @@ def process_all_folds(fold_dir, aligned_file, n_folds=10, output_dir=None):
 
 
 def evaluate_roc_pr_for_folds(scores_dir, n_folds=10, label_column="Label",
-                              score_column="NSP_Score", binary_threshold=0.5):
+                              score_column="NSP_Score"):
     fallback_label_cols = ["Label", "True_Label", "label", "Y_true", "GroundTruth"]
     summary_rows = []
     all_fprs, all_tprs, all_aucs = [], [], []
@@ -181,7 +177,6 @@ def evaluate_roc_pr_for_folds(scores_dir, n_folds=10, label_column="Label",
         y_true_raw = pd.to_numeric(df[lbl_col], errors="coerce").fillna(0).astype(float).values
         y_true = (y_true_raw > 0).astype(int)
         y_score = df[score_column].astype(float).values
-        y_pred = (y_score >= binary_threshold).astype(int)
 
         fpr, tpr, _ = roc_curve(y_true, y_score)
         roc_auc = auc(fpr, tpr)
@@ -197,29 +192,15 @@ def evaluate_roc_pr_for_folds(scores_dir, n_folds=10, label_column="Label",
 
         summary_rows.append({
             "fold": fold_num,
-            "num_samples": len(df),
-            "num_positive": int(np.sum(y_true == 1)),
-            "num_negative": int(np.sum(y_true == 0)),
             "auc": float(roc_auc),
             "average_precision": float(ap),
-            "f1_score": float(f1_score(y_true, y_pred, zero_division=0)),
-            "accuracy": float(accuracy_score(y_true, y_pred)),
-            "recall": float(recall_score(y_true, y_pred, zero_division=0)),
-            "mcc": float(matthews_corrcoef(y_true, y_pred)),
         })
 
     summary_df = pd.DataFrame(summary_rows)
     mean_row = {
         "fold": "Mean ± Std",
-        "num_samples": int(summary_df["num_samples"].mean()),
-        "num_positive": int(summary_df["num_positive"].mean()),
-        "num_negative": int(summary_df["num_negative"].mean()),
         "auc": float(summary_df["auc"].mean()),
         "average_precision": float(summary_df["average_precision"].mean()),
-        "f1_score": float(summary_df["f1_score"].mean()),
-        "accuracy": float(summary_df["accuracy"].mean()),
-        "recall": float(summary_df["recall"].mean()),
-        "mcc": float(summary_df["mcc"].mean()),
     }
     summary_df = pd.concat([summary_df, pd.DataFrame([mean_row])], ignore_index=True)
     summary_df.to_excel(os.path.join(scores_dir, "roc_pr_summary.xlsx"), index=False)
@@ -248,7 +229,7 @@ def main_analysis():
 
     process_all_folds(fold_dir, aligned_file, n_folds=10, output_dir=output_dir)
     evaluate_roc_pr_for_folds(output_dir, n_folds=10, label_column="Label",
-                              score_column="NSP_Score", binary_threshold=0.5)
+                              score_column="NSP_Score")
 
 
 if __name__ == "__main__":

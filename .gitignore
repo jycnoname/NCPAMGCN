@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+.vscode/
+
+uniprot/gip_similarity_results/
+uniprot/projection_scores_weight/
+uniprot/gcn_nsp_combine_results/

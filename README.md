@@ -10,6 +10,7 @@ Predicting PTM site–disease associations using a three-graph GCN with Transfor
     net.py                          NSP projection scores (weights wp=0.7 / wd=0.4)
     gcn.py                          GCN + Transformer model, GCN/NSP fusion (0.7 / 0.3)
     wknkn.py                        WKNKN density completion
+    figures/pipeline_workflow.pdf   overview of the overall pipeline
 
 ## Requirements
 
